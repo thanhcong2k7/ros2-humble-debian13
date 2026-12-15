@@ -30,22 +30,32 @@ permissions:
   contents: write
 
 jobs:
+  prepare:
+    name: Resolve build matrix
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Compute target architectures
+        id: set-matrix
+        run: |
+          ARCH="${{ inputs.arch || 'both' }}"
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "$ARCH" = "both" ]; then
+            echo 'matrix={"include":[{"arch":"amd64","runner":"ubuntu-24.04"},{"arch":"arm64","runner":"ubuntu-24.04-arm"}]}' >> "$GITHUB_OUTPUT"
+          elif [ "$ARCH" = "arm64" ]; then
+            echo 'matrix={"include":[{"arch":"arm64","runner":"ubuntu-24.04-arm"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"include":[{"arch":"amd64","runner":"ubuntu-24.04"}]}' >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: prepare
     name: Build ROS 2 Humble (${{ inputs.variant || 'ros_base' }} - ${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-    if: >-
-      github.event_name != 'workflow_dispatch' ||
-      inputs.arch == 'both' ||
-      inputs.arch == matrix.arch
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
 
     env:
       ROS_DISTRO: humble
