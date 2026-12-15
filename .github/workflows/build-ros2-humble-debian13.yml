@@ -158,7 +158,6 @@ jobs:
               pyqt5-dev-tools \
               python3-pyqt5 \
               python3-pyqt5.sip \
-              sip-dev \
               libfreetype-dev \
               libxaw7-dev \
               libxrandr-dev \
@@ -179,6 +178,12 @@ jobs:
             colcon-common-extensions \
             catkin_pkg \
             "empy<4"
+
+          if [ "${VARIANT}" = "desktop" ]; then
+            pip3 install --break-system-packages --no-cache-dir \
+              sip \
+              PyQt-builder
+          fi
 
           echo "=== [3/7] Fetching ROS 2 Humble sources ==="
           mkdir -p "${WS_DIR}/src"
