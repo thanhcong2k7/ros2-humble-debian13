@@ -198,15 +198,16 @@ jobs:
           rosdep init || true
           rosdep update
 
-          # Xuất danh sách gói apt qua rosdep --simulate và cài đặt từng gói an toàn (tránh dừng giữa chừng khi 1 gói đổi tên trên Trixie)
+          # Thêm -r và || true để rosdep không thoát lỗi khi gặp key của variants chưa có trên Debian
           PKGS=$(rosdep install \
             --from-paths src \
             --ignore-src \
             --rosdistro "${ROS_DISTRO}" \
             --os=debian:bookworm \
             --simulate \
-            --skip-keys "fastcdr rti-connext-dds-6.0.1 urdfdom_headers python3-vcstool python3-rosdep python3-colcon-common-extensions python3-empy python3-nose libspdlog-dev libfmt-dev pybind11-dev uncrustify" \
-            | grep "apt-get install" | sed 's/.*apt-get install -y //' | tr '\n' ' ')
+            -r \
+            --skip-keys "fastcdr rti-connext-dds-6.0.1 urdfdom_headers python3-vcstool python3-rosdep python3-colcon-common-extensions python3-empy python3-nose libspdlog-dev libfmt-dev pybind11-dev uncrustify vision_opencv rqt_common_plugins ros_ign_gazebo_demos ros_ign_interfaces" \
+            2>/dev/null | grep "apt-get install" | sed 's/.*apt-get install -y //' | tr '\n' ' ' || true)
 
           for pkg in $PKGS; do
             apt-get install -y --no-install-recommends "$pkg" || echo "Warning: skipped unavailable package $pkg"
