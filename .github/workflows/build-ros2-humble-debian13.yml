@@ -133,6 +133,7 @@ jobs:
             python3-setuptools \
             python3-importlib-metadata \
             python3-argcomplete \
+            pybind11-dev \
             libasio-dev \
             libtinyxml2-dev \
             libssl-dev \
