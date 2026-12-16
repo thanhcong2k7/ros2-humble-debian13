@@ -248,6 +248,7 @@ jobs:
             --cmake-args \
               -DCMAKE_BUILD_TYPE=Release \
               -DBUILD_TESTING=OFF \
+              -DFORCE_BUILD_VENDOR_PKG=OFF \
               -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
               -DCMAKE_CXX_STANDARD=17 \
               -DCMAKE_CXX_FLAGS="-Wno-error -Wno-deprecated-declarations -include cstdint" \
