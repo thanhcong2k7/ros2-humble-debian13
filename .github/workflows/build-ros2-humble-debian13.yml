@@ -230,12 +230,18 @@ jobs:
           export MAKEFLAGS="-j2"
           export CMAKE_BUILD_PARALLEL_LEVEL=2
 
-          # Tắt build các gói test/linting không cần thiết để tiết kiệm thời gian & tránh lỗi dependency trên Debian 13
+          # Nếu là desktop, dùng --packages-up-to-regex hoặc danh sách gói chính trong ros2.repos
+          # để tránh lỗi thiếu các repo ngoài như rqt_common_plugins / vision_opencv
+          if [ "${VARIANT}" = "desktop" ]; then
+            TARGET_PKGS="ros_base rviz2 rqt_gui rqt_gui_cpp rqt_gui_py turtlesim"
+          else
+            TARGET_PKGS="ros_base"
+          fi
+
           colcon build \
             --merge-install \
             --install-base "${ROS_INSTALL_PREFIX}" \
-            --packages-up-to "${VARIANT}" \
-            --packages-skip-by-dep ament_lint_auto ament_flake8 ament_pep257 ament_uncrustify ament_cpplint ament_cppcheck \
+            --packages-up-to ${TARGET_PKGS} \
             --parallel-workers 2 \
             --event-handlers console_cohesion+ \
             --cmake-args \
@@ -248,7 +254,7 @@ jobs:
               -DCMAKE_C_COMPILER_LAUNCHER=ccache \
               -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
               -DPython3_EXECUTABLE=/usr/bin/python3
-
+              
           ccache --show-stats || true
 
           echo "=== [7/7] Smoke test & packaging ==="
